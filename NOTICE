@@ -1,0 +1,56 @@
+luci-theme-noir
+Copyright (c) 2026 mi-uh
+Licensed under the MIT License (see LICENSE).
+
+This project contains portions derived from LuCI and its Bootstrap theme
+(https://github.com/openwrt/luci), licensed under the Apache License,
+Version 2.0 (see LICENSES/Apache-2.0.txt). These portions were modified
+for this theme. Derived parts:
+
+  - htdocs/luci-static/resources/menu-noir.js
+      render(), renderModeMenu() and renderTabMenu() follow
+      themes/luci-theme-bootstrap/htdocs/luci-static/resources/menu-bootstrap.js
+  - ucode/template/themes/noir/header.ut, footer.ut, sysauth.ut
+      structure, status alerts and footer follow the Bootstrap theme
+      templates and modules/luci-base/ucode/template/sysauth.ut
+  - htdocs/luci-static/noir/cascade.css
+      the ui.Dropdown / dynamic list rules (section 09) and the stacked
+      table rows for small screens (section 19) are adapted from
+      themes/luci-theme-bootstrap/htdocs/luci-static/bootstrap/cascade.css
+      and mobile.css
+
+Copyright notices of the original works:
+
+  LuCI - Lua Configuration Interface
+  Copyright 2008 Steven Barth <steven@midlink.org>
+  Copyright 2008 Jo-Philipp Wich <jow@openwrt.org>
+  Licensed under the Apache License, Version 2.0.
+
+  LuCI Bootstrap theme templates (header.ut)
+  Copyright 2008 Steven Barth <steven@midlink.org>
+  Copyright 2012 David Menting <david@nut-bolt.nl>
+  Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+  Licensed under the Apache License, Version 2.0.
+
+  LuCI sysauth template
+  Copyright 2008 Steven Barth <steven@midlink.org>
+  Copyright 2008-2012 Jo-Philipp Wich <jow@openwrt.org>
+  Licensed under the Apache License, Version 2.0.
+
+  LuCI Bootstrap Theme (stylesheet)
+  Copyright 2012 Nut & Bolt, by David Menting <david@nut-bolt.nl>
+  Based on Bootstrap v1.4.0, Copyright 2011 Twitter, Inc
+  Licensed under the Apache License, Version 2.0.
+
+Bundled font:
+
+  Bebas Neue
+  Copyright 2019 The Bebas Neue Project Authors
+  (https://github.com/dharmatype/Bebas-Neue), designed by Ryoichi Tsunekawa.
+  Licensed under the SIL Open Font License, Version 1.1
+  (see htdocs/luci-static/noir/fonts/OFL-BebasNeue.txt).
+  Shipped as a Latin subset in WOFF2 format. The font declares no
+  Reserved Font Name. "Bebas Neue" is a trademark of Dharma Type.
+
+OpenWrt and LuCI are names of the OpenWrt project. This theme is an
+independent project and is not affiliated with or endorsed by OpenWrt.

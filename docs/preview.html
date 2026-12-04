@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!--
+	Static preview of luci-theme-noir (Noir).
+	Mimics the DOM LuCI 24.10 / 25.12 renders at runtime so the stylesheet can be
+	iterated on without a router. Open directly in a browser.
+	Add ?page=form or ?page=login to switch views.
+-->
+<html lang="en" data-darkmode="true">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>gateway | Overview</title>
+	<link rel="stylesheet" href="../luci-theme-noir/htdocs/luci-static/noir/cascade.css">
+	
+</head>
+<body class="lang_en noir-app logged-in" data-page="admin-status-overview">
+
+<template id="tpl-shell">
+<div class="noir-shell">
+	<aside class="noir-sidebar" id="noir-sidebar">
+		<a class="noir-brand" href="#">
+			<span class="noir-brand-name">gateway</span>
+			<span class="noir-brand-host">OpenWrt 25.12.6</span>
+		</a>
+		<nav class="noir-nav" id="mainmenu"></nav>
+		<div class="noir-sidebar-footer"><ul class="noir-modemenu" id="modemenu" style="display:none"></ul><div id="noir-logout"></div></div>
+	</aside>
+	<div class="noir-backdrop" id="noir-backdrop"></div>
+	<div class="noir-main">
+		<header class="noir-topbar">
+			<button type="button" class="noir-menu-toggle" id="noir-menu-toggle" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+			<nav class="noir-breadcrumb-nav" aria-label="Breadcrumb"><ol class="noir-breadcrumb" id="noir-breadcrumb"></ol></nav>
+			<div class="noir-indicators" id="indicators"></div>
+		</header>
+		<main id="maincontent" class="noir-content"></main>
+		<footer class="noir-footer">
+			<a href="#">LuCI openwrt-25.12 branch (26.320.41027~a1c3e9f)</a><span class="noir-footer-sep">·</span><a href="#">OpenWrt 25.12.6 (r31877-8b9d1c2a4e)</a>
+		</footer>
+	</div>
+</div>
+</template>
+
+<template id="tpl-overview">
+<div id="tabmenu" style="display:none"></div>
+<div id="view">
+	<div class="cbi-map">
+		<h2>Status</h2>
+		<div class="cbi-map-descr">System overview, network interfaces and active connections at a glance.</div>
+	</div>
+	<div class="cbi-section">
+		<h3>System</h3>
+		<div>
+			<table class="table">
+				<tr class="tr"><td class="td left" width="33%">Hostname</td><td class="td left">gateway</td></tr>
+				<tr class="tr"><td class="td left" width="33%">Model</td><td class="td left">GL.iNet GL-MT6000</td></tr>
+				<tr class="tr"><td class="td left" width="33%">Architecture</td><td class="td left">ARMv8 Processor rev 4</td></tr>
+				<tr class="tr"><td class="td left" width="33%">Firmware Version</td><td class="td left">OpenWrt 25.12.6 r31877-8b9d1c2a4e / LuCI openwrt-25.12</td></tr>
+				<tr class="tr"><td class="td left" width="33%">Kernel Version</td><td class="td left">6.6.110</td></tr>
+				<tr class="tr"><td class="td left" width="33%">Uptime</td><td class="td left">12d 4h 31m 07s</td></tr>
+				<tr class="tr"><td class="td left" width="33%">Load Average</td><td class="td left">0.08, 0.12, 0.10</td></tr>
+			</table>
+		</div>
+	</div>
+	<div class="cbi-section">
+		<h3>Memory</h3>
+		<div>
+			<table class="table">
+				<tr class="tr"><td class="td left" width="33%">Total Available</td><td class="td left"><div class="cbi-progressbar" title="812.4 MiB / 984.0 MiB (82%)"><div style="width:82%"></div></div></td></tr>
+				<tr class="tr"><td class="td left" width="33%">Used</td><td class="td left"><div class="cbi-progressbar" title="171.6 MiB / 984.0 MiB (17%)"><div style="width:17%"></div></div></td></tr>
+				<tr class="tr"><td class="td left" width="33%">Buffered</td><td class="td left"><div class="cbi-progressbar" title="6.2 MiB / 984.0 MiB (0%)"><div style="width:1%"></div></div></td></tr>
+			</table>
+		</div>
+	</div>
+	<div class="cbi-section">
+		<h3>Network</h3>
+		<div class="network-status-table">
+			<div class="ifacebox">
+				<div class="ifacebox-head center active"><strong>IPv4 Upstream</strong></div>
+				<div class="ifacebox-body left">
+					<div><span class="ifacebadge"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='4' width='14' height='8' rx='2' fill='none' stroke='%23aaa'/%3E%3C/svg%3E"> <span>wan</span></span></div>
+					<span><strong>Protocol:</strong> DHCP-Client<br><strong>Address:</strong> 192.0.2.44/24<br><strong>Gateway:</strong> 192.0.2.1<br><strong>DNS 1:</strong> 192.0.2.1<br><strong>Connected:</strong> 12d 4h 30m</span>
+				</div>
+			</div>
+			<div class="ifacebox">
+				<div class="ifacebox-head center active"><strong>IPv6 Upstream</strong></div>
+				<div class="ifacebox-body left">
+					<div><span class="ifacebadge"><span>wan6</span></span></div>
+					<span><strong>Protocol:</strong> DHCPv6-Client<br><strong>Prefix:</strong> 2001:db8:42::/56<br><strong>Address:</strong> 2001:db8:1::5/128<br><strong>Connected:</strong> 12d 4h 30m</span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="cbi-section">
+		<h3>Active DHCP Leases</h3>
+		<table class="table lases">
+			<tr class="tr table-titles"><th class="th">Hostname</th><th class="th">IPv4 address</th><th class="th">MAC address</th><th class="th">Lease time remaining</th></tr>
+			<tr class="tr"><td class="td" data-title="Hostname">macbook-pro</td><td class="td" data-title="IPv4 address">192.168.1.120</td><td class="td" data-title="MAC address">3C:22:FB:9A:10:4E</td><td class="td" data-title="Lease time remaining">11h 42m 03s</td></tr>
+			<tr class="tr"><td class="td" data-title="Hostname">pixel-8</td><td class="td" data-title="IPv4 address">192.168.1.143</td><td class="td" data-title="MAC address">A8:9C:ED:41:77:02</td><td class="td" data-title="Lease time remaining">9h 15m 51s</td></tr>
+			<tr class="tr"><td class="td" data-title="Hostname">nas</td><td class="td" data-title="IPv4 address">192.168.1.10</td><td class="td" data-title="MAC address">00:11:32:AC:5E:19</td><td class="td" data-title="Lease time remaining">unlimited</td></tr>
+			<tr class="tr"><td class="td" data-title="Hostname">tv-livingroom</td><td class="td" data-title="IPv4 address">192.168.1.77</td><td class="td" data-title="MAC address">F4:7B:09:3D:21:A0</td><td class="td" data-title="Lease time remaining">3h 02m 44s</td></tr>
+		</table>
+	</div>
+</div>
+</template>
+
+<template id="tpl-form">
+<div id="tabmenu"><ul class="tabs"><li class="tabmenu-item-general active"><a href="#">General Settings</a></li><li><a href="#">Zones</a></li><li><a href="#">Port Forwards</a></li><li><a href="#">Traffic Rules</a></li><li><a href="#">NAT Rules</a></li></ul></div>
+<div id="view">
+	<div class="alert-message warning fade-in"><h4>Unsaved Changes</h4><p>There are 3 pending changes in <code>firewall</code> and <code>network</code>.</p></div>
+	<div class="cbi-map">
+		<h2>Interfaces » LAN</h2>
+		<div class="cbi-map-descr">Configures the local network interface, IP addressing and the DHCP server.</div>
+		<div class="cbi-section">
+			<ul class="cbi-tabmenu"><li class="cbi-tab"><a href="#">General Settings</a></li><li class="cbi-tab-disabled"><a href="#">Advanced Settings</a></li><li class="cbi-tab-disabled" data-errors="2"><a href="#">Firewall</a></li><li class="cbi-tab-disabled"><a href="#">DHCP Server</a></li></ul>
+			<div class="cbi-section-node cbi-section-node-tabbed">
+				<div data-tab="general" data-tab-title="General Settings" data-tab-active="true">
+					<div class="cbi-value"><label class="cbi-value-title">Status</label><div class="cbi-value-field"><span class="ifacebadge ifacebadge-active"><span>br-lan</span></span> &nbsp;<small>Uptime 12d 4h · RX 18.2 GB · TX 3.1 GB</small></div></div>
+					<div class="cbi-value"><label class="cbi-value-title">Protocol</label><div class="cbi-value-field"><select><option>Static address</option><option>DHCP-Client</option></select></div></div>
+					<div class="cbi-value"><label class="cbi-value-title" for="ip">IPv4 address</label><div class="cbi-value-field"><input type="text" id="ip" value="192.168.1.1"><div class="cbi-value-description">Address of this device on the local network.</div></div></div>
+					<div class="cbi-value"><label class="cbi-value-title">IPv4 netmask</label><div class="cbi-value-field"><div class="cbi-dropdown" tabindex="0"><ul><li display="0" data-value="255.255.255.0" selected>255.255.255.0</li></ul><span class="open">▾</span></div></div></div>
+					<div class="cbi-value"><label class="cbi-value-title">Gateway</label><div class="cbi-value-field"><input type="text" class="cbi-input-invalid" value="192.168.1.300"><div class="cbi-value-description">Expecting: valid IPv4 address</div></div></div>
+					<div class="cbi-value"><label class="cbi-value-title">DNS servers</label><div class="cbi-value-field"><div class="cbi-dynlist"><div class="item"><span>1.1.1.1</span></div><div class="item"><span>9.9.9.9</span></div><div class="add-item"><input type="text" placeholder="Add DNS server"><button class="cbi-button cbi-button-add">+</button></div></div></div></div>
+					<div class="cbi-value"><label class="cbi-value-title">Bring up on boot</label><div class="cbi-value-field"><div class="cbi-checkbox"><input type="checkbox" id="c1" checked><label for="c1"></label></div></div></div>
+					<div class="cbi-value"><label class="cbi-value-title">Delegate IPv6 prefixes</label><div class="cbi-value-field"><div class="cbi-checkbox"><input type="checkbox" id="c2"><label for="c2"></label></div><div class="cbi-value-description">Allow prefix delegation to downstream interfaces.</div></div></div>
+				</div>
+			</div>
+		</div>
+		<div class="cbi-section cbi-tblsection">
+			<h3>Port Forwards</h3>
+			<div class="cbi-section-descr">Forwards incoming connections from the internet to devices on the LAN.</div>
+			<table class="table cbi-section-table">
+				<tr class="tr cbi-section-table-titles anonymous"><th class="th cbi-section-table-cell">Name</th><th class="th cbi-section-table-cell">Match</th><th class="th cbi-section-table-cell">Action</th><th class="th cbi-section-table-cell">Enabled</th><th class="th cbi-section-table-cell cbi-section-actions"></th></tr>
+				<tr class="tr cbi-section-table-row"><td class="td cbi-value-field" data-title="Name">Plex</td><td class="td cbi-value-field" data-title="Match"><span class="zonebadge" style="--zone-color-rgb:240,144,144;background:#f09090">wan</span> → TCP 32400</td><td class="td cbi-value-field" data-title="Action">to <span class="zonebadge" style="--zone-color-rgb:144,240,144;background:#90f090">lan</span> 192.168.1.10</td><td class="td cbi-value-field" data-title="Enabled"><div class="cbi-checkbox"><input type="checkbox" checked></div></td><td class="td cbi-section-table-cell nowrap cbi-section-actions"><div><button class="cbi-button cbi-button-edit">Edit</button><button class="cbi-button cbi-button-remove">Delete</button></div></td></tr>
+				<tr class="tr cbi-section-table-row"><td class="td cbi-value-field" data-title="Name">WireGuard</td><td class="td cbi-value-field" data-title="Match"><span class="zonebadge" style="--zone-color-rgb:240,144,144;background:#f09090">wan</span> → UDP 51820</td><td class="td cbi-value-field" data-title="Action">accept</td><td class="td cbi-value-field" data-title="Enabled"><div class="cbi-checkbox"><input type="checkbox" checked></div></td><td class="td cbi-section-table-cell nowrap cbi-section-actions"><div><button class="cbi-button cbi-button-edit">Edit</button><button class="cbi-button cbi-button-remove">Delete</button></div></td></tr>
+				<tr class="tr cbi-section-table-row"><td class="td cbi-value-field" data-title="Name">SSH (Test)</td><td class="td cbi-value-field" data-title="Match"><span class="zonebadge" style="--zone-color-rgb:240,144,144;background:#f09090">wan</span> → TCP 2222</td><td class="td cbi-value-field" data-title="Action">to <span class="zonebadge" style="--zone-color-rgb:144,240,144;background:#90f090">lan</span> 192.168.1.2</td><td class="td cbi-value-field" data-title="Enabled"><div class="cbi-checkbox"><input type="checkbox"></div></td><td class="td cbi-section-table-cell nowrap cbi-section-actions"><div><button class="cbi-button cbi-button-edit">Edit</button><button class="cbi-button cbi-button-remove">Delete</button></div></td></tr>
+			</table>
+			<div class="cbi-section-create"><input type="text" placeholder="New name"><button class="cbi-button cbi-button-add">Add</button></div>
+		</div>
+	</div>
+	<div class="cbi-page-actions"><button class="cbi-button cbi-button-apply">Save &amp; Apply</button><button class="cbi-button cbi-button-save">Save</button><button class="cbi-button cbi-button-reset">Reset</button></div>
+</div>
+</template>
+
+<template id="tpl-login">
+<main class="noir-login">
+	<form class="noir-login-card" onsubmit="return false">
+		<div class="noir-login-head">
+			<h1>gateway</h1>
+			<p>Authorization Required</p>
+		</div>
+		<label class="noir-login-field"><span>Username</span><input type="text" value="root"></label>
+		<label class="noir-login-field"><span>Password</span><input type="password" value="hunter22"></label>
+		<button type="submit" class="btn cbi-button-action important noir-login-submit">Log in</button>
+	</form>
+	<footer class="noir-login-foot">OpenWrt 25.12.6 · LuCI openwrt-25.12 branch</footer>
+</main>
+</template>
+
+<script>
+(function() {
+	var params = new URLSearchParams(location.search);
+	var page = params.get('page') || 'overview';
+	var body = document.body;
+
+	if (page === 'login') {
+		body.className = 'lang_en noir-blank';
+		body.appendChild(document.getElementById('tpl-login').content.cloneNode(true));
+		return;
+	}
+
+	body.appendChild(document.getElementById('tpl-shell').content.cloneNode(true));
+	document.getElementById('maincontent').appendChild(document.getElementById(page === 'form' ? 'tpl-form' : 'tpl-overview').content.cloneNode(true));
+	if (page === 'form') body.setAttribute('data-page', 'admin-network-network');
+	if (params.get('drawer')) body.classList.add('noir-drawer-open');
+
+	/* same markup as menu-noir.js produces */
+	var icons = {
+		status: '<path d="M3 12h4l3 7 4-14 3 7h4"/>',
+		system: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+		services: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+		network: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12l-5.5 4.8M12 12l5.5 4.8"/>',
+		vpn: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+		logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+		chevron: '<path d="M9 6l6 6-6 6"/>'
+	};
+	function ico(n) { return '<span class="noir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icons[n] + '</svg></span>'; }
+
+	var activeCat = page === 'form' ? 'network' : 'status';
+	var activeSub = page === 'form' ? 'Interfaces' : 'Overview';
+	var menu = [
+		['status', 'Status', ['Overview', 'Routing', 'Firewall', 'System Log', 'Processes', 'Realtime Graphs']],
+		['system', 'System', ['System', 'Administration', 'Software', 'Startup', 'Backup / Flash Firmware', 'Reboot']],
+		['services', 'Services', ['Dynamic DNS', 'UPnP IGD & PCP']],
+		['network', 'Network', ['Interfaces', 'Wireless', 'Routing', 'DHCP and DNS', 'Diagnostics', 'Firewall']],
+		['vpn', 'VPN', ['WireGuard']]
+	];
+	var html = '<ul class="noir-nav-list">';
+	menu.forEach(function(m) {
+		var open = m[0] === activeCat || m[0] === 'system';
+		html += '<li class="noir-nav-item noir-nav-group' + (open ? ' open' : '') + (m[0] === activeCat ? ' active' : '') + '"><button type="button" class="noir-nav-link">' + ico(m[0]) + '<span class="noir-nav-label">' + m[1] + '</span><span class="noir-nav-chevron">' + ico('chevron') + '</span></button><ul class="noir-subnav">';
+		m[2].forEach(function(s) {
+			html += '<li><a class="noir-subnav-link' + (m[0] === activeCat && s === activeSub ? ' active' : '') + '" href="#">' + s + '</a></li>';
+		});
+		html += '</ul></li>';
+	});
+	document.getElementById('mainmenu').innerHTML = html + '</ul>';
+	document.getElementById('noir-logout').innerHTML = '<a class="noir-nav-link noir-logout" href="#">' + ico('logout') + '<span class="noir-nav-label">Log out</span></a>';
+
+	var crumbs = page === 'form' ? ['Network', 'Interfaces'] : ['Status', 'Overview'];
+	document.getElementById('noir-breadcrumb').innerHTML = '<li><a href="#">' + crumbs[0] + '</a></li><li class="active"><span>' + crumbs[1] + '</span></li>';
+	document.getElementById('indicators').innerHTML = page === 'form'
+		? '<span data-indicator="uci-changes" data-clickable="true" data-style="active">Unsaved Changes: 3</span><span data-indicator="poll-status" data-clickable="true" data-style="active">Refreshing</span>'
+		: '<span data-indicator="poll-status" data-clickable="true" data-style="inactive">Refreshing</span>';
+
+	document.querySelectorAll('.noir-nav-group > button').forEach(function(b) {
+		b.addEventListener('click', function() { b.parentNode.classList.toggle('open'); });
+	});
+	document.getElementById('noir-menu-toggle').addEventListener('click', function() { body.classList.toggle('noir-drawer-open'); });
+	document.getElementById('noir-backdrop').addEventListener('click', function() { body.classList.remove('noir-drawer-open'); });
+})();
+</script>
+</body>
+</html>

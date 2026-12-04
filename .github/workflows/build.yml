@@ -1,0 +1,94 @@
+name: Build packages
+
+on:
+  push:
+    # packages are built for releases only: pushing a tag v* builds them
+    # and attaches them to the GitHub release of that tag
+    tags: [ 'v*' ]
+  # manual test build without a release: Actions → Build packages → Run workflow
+  workflow_dispatch:
+
+# least privilege: read-only by default, only the release job may write
+permissions:
+  contents: read
+
+# third-party actions are pinned to full commit SHAs (tag in the comment)
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 24.10 builds .ipk (opkg)
+          - name: openwrt-24.10 (ipk)
+            sdk: x86_64-openwrt-24.10
+            ext: ipk
+          # 25.12 and newer use apk-tools
+          - name: openwrt-25.12 (apk)
+            sdk: x86_64-openwrt-25.12
+            ext: apk
+          - name: snapshot (apk)
+            sdk: x86_64-main
+            ext: apk
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check tag matches PKG_VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          ver=$(sed -n 's/^PKG_VERSION:=//p' luci-theme-noir/Makefile)
+          rel=$(sed -n 's/^PKG_RELEASE:=//p' luci-theme-noir/Makefile)
+          tag=${GITHUB_REF_NAME#v}
+          if [ "$tag" != "$ver" ] && [ "$tag" != "$ver-r$rel" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match PKG_VERSION $ver (release $rel)"
+            exit 1
+          fi
+
+      - name: Build with OpenWrt SDK
+        uses: openwrt/gh-action-sdk@7fc2640243284ecc44f4a9c3f749a61746ee02cb # v11
+        env:
+          ARCH: ${{ matrix.sdk }}
+          FEEDNAME: noir
+          PACKAGES: luci-theme-noir
+          NO_REFRESH_CHECK: 1
+          NO_SHFMT_CHECK: 1
+          V: s
+
+      - name: Collect package
+        run: |
+          mkdir -p dist
+          find bin/packages -type f -name "luci-theme-noir*.${{ matrix.ext }}" -exec cp -v {} dist/ \;
+          test -n "$(ls -A dist)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: luci-theme-noir-${{ matrix.sdk }}-${{ matrix.ext }}
+          path: dist/*
+
+  release:
+    name: Attach to release
+    needs: build
+    # like before: a failing build (e.g. snapshot) must not block the release
+    # of the others; an empty dist/ still fails via fail_on_unmatched_files
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # snapshot builds are not attached to releases
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: luci-theme-noir-x86_64-openwrt-*
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
