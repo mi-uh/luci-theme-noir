@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+# least privilege: CI only reads the repository
+permissions:
+  contents: read
+
+# a newer push to a PR cancels its running check; on main every commit
+# keeps its own result
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# explicit bash enables pipefail (the implicit default is only `bash -e`)
+defaults:
+  run:
+    shell: bash
+
+# third-party actions are pinned to full commit SHAs (tag in the comment)
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # keep the token out of .git/config; later steps run npm code
+          persist-credentials: false
+
+      # shellcheck is preinstalled on the GitHub runner
+      - name: shellcheck (uci-defaults)
+        run: shellcheck -s sh luci-theme-noir/root/etc/uci-defaults/*
+
+      # the postrm script lives inside the Makefile: cut it out between
+      # define/endef and undo make's $$ escaping before checking it
+      - name: shellcheck (Makefile postrm)
+        run: |
+          sed -n '/^define Package\/luci-theme-noir\/postrm$/,/^endef$/{//!p}' \
+            luci-theme-noir/Makefile | sed 's/\$\$/$/g' > "$RUNNER_TEMP/postrm.sh"
+          test -s "$RUNNER_TEMP/postrm.sh" ||
+            { echo "::error::postrm block not found in Makefile"; exit 1; }
+          shellcheck -s sh "$RUNNER_TEMP/postrm.sh"
+
+      # LuCI view/resource files are plain JS ('require ...' are string
+      # directives), so node can check their syntax
+      - name: JavaScript syntax
+        run: |
+          mapfile -d '' files < <(find luci-theme-noir/htdocs -name '*.js' -print0)
+          (( ${#files[@]} )) || { echo "::error::no .js files found"; exit 1; }
+          for f in "${files[@]}"; do
+            node --check "$f"
+          done
+
+      # parse every stylesheet plus a few error-only rules (no style rules);
+      # stylelint is pinned exactly, Dependabot does not update it
+      - name: CSS syntax
+        run: |
+          cat > "$RUNNER_TEMP/stylelint.json" <<'EOF'
+          {
+            "rules": {
+              "color-no-invalid-hex": true,
+              "function-calc-no-unspaced-operator": true,
+              "no-invalid-double-slash-comments": true,
+              "string-no-newline": true,
+              "unit-no-unknown": true
+            }
+          }
+          EOF
+          npx --yes stylelint@16.26.1 --config "$RUNNER_TEMP/stylelint.json" \
+            'luci-theme-noir/htdocs/**/*.css'
+
+      - name: Package metadata
+        run: |
+          mk=luci-theme-noir/Makefile
+          grep -Eq '^PKG_VERSION:=[0-9]+\.[0-9]+\.[0-9]+$' "$mk" ||
+            { echo "::error file=$mk::PKG_VERSION missing or not x.y.z"; exit 1; }
+          grep -Eq '^PKG_RELEASE:=[0-9]+$' "$mk" ||
+            { echo "::error file=$mk::PKG_RELEASE missing or not numeric"; exit 1; }
+
+  ucode:
+    name: ucode templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # ucode is not packaged for Ubuntu: build the CLI from a pinned commit
+      # (not tracked by Dependabot, bump by hand)
+      UCODE_REPO: https://github.com/jow-/ucode.git
+      UCODE_SHA: be92ebd706339fd4a848b88ee516b1ac4eb62ef8 # v0.0.20250529
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libjson-c-dev
+
+      # only the `ucode` binary is built (it needs json-c only); the optional
+      # modules are switched off so configure doesn't look for their libraries
+      - name: Build ucode
+        run: |
+          src="$RUNNER_TEMP/ucode"
+          git init -q "$src"
+          git -C "$src" fetch -q --depth 1 "$UCODE_REPO" "$UCODE_SHA"
+          git -C "$src" checkout -q FETCH_HEAD
+          cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release \
+            -DUBUS_SUPPORT=OFF -DUCI_SUPPORT=OFF -DULOOP_SUPPORT=OFF \
+            -DRTNL_SUPPORT=OFF -DNL80211_SUPPORT=OFF \
+            -DZLIB_SUPPORT=OFF -DDIGEST_SUPPORT=OFF
+          cmake --build "$src/build" --target ucode -j"$(nproc)"
+          echo "$src/build" >> "$GITHUB_PATH"
+
+      # compile every template to /dev/null: that is a full parse without
+      # executing anything; modules that only exist on the router (e.g.
+      # luci.core) are marked dynlink so their imports resolve at runtime
+      - name: Template syntax
+        run: |
+          mapfile -d '' files < <(find luci-theme-noir/ucode -name '*.ut' -print0)
+          (( ${#files[@]} )) || { echo "::error::no .ut templates found"; exit 1; }
+          dyn=$(grep -ohE "from[[:space:]]+['\"][^'\"]+['\"]" "${files[@]}" |
+            sed -E "s/^from[[:space:]]+['\"](.+)['\"]$/dynlink=\1/" |
+            sort -u | paste -sd, -) || true
+          rc=0
+          for f in "${files[@]}"; do
+            echo "checking $f"
+            ucode -T -c"no-interp${dyn:+,$dyn}" -o /dev/null "$f" ||
+              { echo "::error file=$f::ucode syntax error"; rc=1; }
+          done
+          exit $rc
