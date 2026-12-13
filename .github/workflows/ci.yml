@@ -89,9 +89,11 @@ jobs:
     timeout-minutes: 10
     env:
       # ucode is not packaged for Ubuntu: build the CLI from a pinned commit
-      # (not tracked by Dependabot, bump by hand)
+      # (not tracked by Dependabot, bump by hand). The last tag
+      # (v0.0.20250529) fails with GCC 15 + -Werror (const strchr results),
+      # so this pins master from 2026-12-13, which has the fix.
       UCODE_REPO: https://github.com/jow-/ucode.git
-      UCODE_SHA: be92ebd706339fd4a848b88ee516b1ac4eb62ef8 # v0.0.20250529
+      UCODE_SHA: fda347dd78e9e5be0bc52ec64ee8b99103ee4cbe
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,7 +115,7 @@ jobs:
           cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release \
             -DUBUS_SUPPORT=OFF -DUCI_SUPPORT=OFF -DULOOP_SUPPORT=OFF \
             -DRTNL_SUPPORT=OFF -DNL80211_SUPPORT=OFF \
-            -DZLIB_SUPPORT=OFF -DDIGEST_SUPPORT=OFF
+            -DZLIB_SUPPORT=OFF -DDIGEST_SUPPORT=OFF -DFFI_SUPPORT=OFF
           cmake --build "$src/build" --target ucode -j"$(nproc)"
           echo "$src/build" >> "$GITHUB_PATH"
 
